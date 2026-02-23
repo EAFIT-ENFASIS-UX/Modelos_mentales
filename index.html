@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelos Mentales — i-Homotic</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6F3EE;
+    --card: #FFFFFF;
+    --ink: #1A1A1A;
+    --muted: #6B6560;
+    --accent: #2D5A3D;
+    --accent-light: #E8F0EB;
+    --solution: #3B2E5A;
+    --solution-light: #EDEAF3;
+    --border: #DDD8D0;
+    --divider: #C4BEB6;
+    --tag-bg: #F0EDE8;
+    --shadow: 0 2px 20px rgba(0,0,0,0.06);
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .header {
+    background: var(--accent);
+    color: white;
+    padding: 60px 40px 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -60%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .header-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 14px;
+  }
+  .header p {
+    font-size: 16px;
+    opacity: 0.75;
+    max-width: 700px;
+    line-height: 1.7;
+  }
+
+  .intro {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 40px 20px;
+  }
+  .intro p {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 800px;
+    line-height: 1.8;
+  }
+
+  .scenario-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 40px 50px;
+  }
+
+  .scenario {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 44px;
+    border: 1px solid var(--border);
+  }
+
+  .scenario-header {
+    padding: 28px 36px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .scenario-number {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 4px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .scenario-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .scenario-context {
+    padding: 20px 36px;
+    background: var(--tag-bg);
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  .space-section {
+    padding: 28px 36px 32px;
+  }
+  .space-section + .space-section {
+    border-top: 2px dashed var(--divider);
+  }
+
+  .space-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .space-label.problem { color: var(--accent); }
+  .space-label.solution { color: var(--solution); }
+
+  .space-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .dot-problem { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .dot-solution { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--solution); }
+
+  .activities-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .activity {
+    border-radius: 10px;
+    padding: 22px 24px;
+  }
+  .activity.problem-act {
+    background: var(--accent-light);
+    border: 1px solid #C8DACE;
+  }
+  .activity.solution-act {
+    background: var(--solution-light);
+    border: 1px solid #D5D0E1;
+  }
+
+  .activity-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .activity.problem-act .activity-label { color: var(--accent); }
+  .activity.solution-act .activity-label { color: var(--solution); }
+
+  .activity-name {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .task {
+    position: relative;
+    padding: 10px 0 10px 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #333;
+  }
+  .task + .task {
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  .task::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .problem-act .task::before { background: var(--accent); opacity: 0.5; }
+  .solution-act .task::before { background: var(--solution); opacity: 0.5; }
+
+  .task-number {
+    font-weight: 600;
+    font-size: 12px;
+    opacity: 0.5;
+    margin-right: 4px;
+  }
+
+  .solution-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #444;
+  }
+
+  .insight-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-top: 14px;
+  }
+  .insight-tag.problem-tag {
+    background: rgba(45,90,61,0.1);
+    color: var(--accent);
+  }
+
+  .footer {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 40px 60px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+
+  @media (max-width: 700px) {
+    .header { padding: 40px 20px 36px; }
+    .header h1 { font-size: 28px; }
+    .intro, .scenario-wrapper { padding-left: 20px; padding-right: 20px; }
+    .scenario-header, .scenario-context, .space-section { padding-left: 22px; padding-right: 22px; }
+    .activities-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-label">i-Homotic · UX Research · Diseño Interactivo</div>
+    <h1>Modelos Mentales del Usuario</h1>
+    <p>Escenarios construidos a partir de las 15 entrevistas con propietarios colombianos (30–55 años, ingreso medio-alto). Cada escenario mapea el modelo mental del usuario (problema) y el modelo conceptual del diseñador (solución interactiva).</p>
+  </div>
+</div>
+
+<div class="intro">
+  <p><strong>Arquetipo base:</strong> El Explorador Informado — profesional urbano que combina voz a voz con validación digital. Las soluciones propuestas se enfocan en <strong>interacciones dentro de la plataforma digital de i-Homotic</strong>: recorridos virtuales, configuradores, formularios inteligentes, galerías interactivas, chatbots conversacionales y simuladores.</p>
+</div>
+
+<div class="scenario-wrapper">
+
+<!-- ─────────── ESCENARIO 1 ─────────── -->
+<div class="scenario">
+  <div class="scenario-header">
+    <span class="scenario-number">Escenario 1</span>
+    <span class="scenario-title">Buscar un proveedor de domótica confiable</span>
+  </div>
+  <div class="scenario-context">
+    Eliana escucha a un vecino hablar de las cámaras inteligentes que instaló en su apartamento. Le interesa, pero no conoce ningún proveedor en Colombia. Entra a la página de i-Homotic que le apareció en Google y necesita sentir confianza en menos de un minuto.
+  </div>
+
+  <div class="space-section">
+    <div class="space-label problem"><span class="dot-problem"></span> Espacio del problema (Modelo mental del usuario)</div>
+    <div class="activities-grid">
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Evaluar si el proveedor es real y profesional al entrar a la página</div>
+        <div class="task"><span class="task-number">T1.</span> Hacer scroll en la página principal buscando fotos o videos de proyectos reales — no renders genéricos ni imágenes de stock</div>
+        <div class="task"><span class="task-number">T2.</span> Buscar una sección de testimonios o reseñas de otros clientes colombianos para verificar que son personas reales</div>
+        <div class="task"><span class="task-number">T3.</span> Intentar encontrar evidencia de proyectos terminados: antes/después, videos de recorrido, o algún caso de éxito detallado</div>
+      </div>
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Decidir si vale la pena seguir explorando o abandonar la página</div>
+        <div class="task"><span class="task-number">T1.</span> Verificar si la empresa muestra quiénes son, dónde están ubicados y si tiene un espacio físico visitable</div>
+        <div class="task"><span class="task-number">T2.</span> Buscar algún indicador de trayectoria: número de proyectos realizados, años de experiencia, certificaciones</div>
+        <div class="task"><span class="task-number">T3.</span> Querer compartir la página por WhatsApp con su esposo, pero dudar porque no hay suficiente contenido visual que se explique solo</div>
+      </div>
+    </div>
+    <span class="insight-tag problem-tag">Insight 1 — La confianza se googlea</span>
+  </div>
+
+  <div class="space-section">
+    <div class="space-label solution"><span class="dot-solution"></span> Espacio de la solución (Modelo conceptual del diseñador)</div>
+    <div class="activities-grid">
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Galería interactiva de proyectos reales con filtros</div>
+        <div class="solution-desc">Galería navegable de casos de éxito donde el usuario filtra por tipo de vivienda (apartamento / casa), ciudad y solución instalada (seguridad, iluminación, clima). Cada caso incluye un carrusel antes/después con slider deslizable, un video corto de recorrido por la casa domotizada, y testimonios en formato tarjeta con foto, nombre y ciudad del cliente. El usuario puede interactuar tocando cada zona de la casa para ver qué dispositivo se instaló ahí.</div>
+      </div>
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Recorrido virtual 360° por el showroom real de i-Homotic</div>
+        <div class="solution-desc">Experiencia de recorrido virtual por la casa-showroom funcional de i-Homotic. El usuario navega los espacios (sala, cocina, habitación, exterior) y al tocar los puntos interactivos (hotspots) sobre cada dispositivo, se despliega una tarjeta que explica qué es, qué hace y cómo se ve en funcionamiento. Incluye opción de activar audio-guía corta. El recorrido puede compartirse por WhatsApp con un enlace directo que abre la experiencia.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── ESCENARIO 2 ─────────── -->
+<div class="scenario">
+  <div class="scenario-header">
+    <span class="scenario-number">Escenario 2</span>
+    <span class="scenario-title">Entender qué es la domótica y por dónde empezar</span>
+  </div>
+  <div class="scenario-context">
+    Carlos tiene Alexa y un Smart TV, pero no sabe que esos dispositivos se pueden integrar en un sistema completo. Su hijo adolescente le muestra un video de una casa inteligente. Carlos entra a la página de i-Homotic y piensa: "Esto se ve bien, pero no entiendo nada — ¿por dónde empiezo?"
+  </div>
+
+  <div class="space-section">
+    <div class="space-label problem"><span class="dot-problem"></span> Espacio del problema (Modelo mental del usuario)</div>
+    <div class="activities-grid">
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Intentar entender qué es domótica y qué puede hacer en su casa</div>
+        <div class="task"><span class="task-number">T1.</span> Leer la página principal pero encontrar términos técnicos que no entiende: protocolos, controladores, automatización de escenas</div>
+        <div class="task"><span class="task-number">T2.</span> Intentar descifrar si los dispositivos que ya tiene (Alexa, bombillos inteligentes) se conectan con este sistema o si necesita comprar todo nuevo</div>
+        <div class="task"><span class="task-number">T3.</span> Buscar dentro de la página algo tipo "guía para principiantes" o "cómo funciona", pero no encontrar un punto de entrada claro para alguien que no sabe del tema</div>
+      </div>
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Identificar por dónde empezar sin sentirse abrumado</div>
+        <div class="task"><span class="task-number">T1.</span> Querer saber cuál sería su primer paso concreto: ¿empiezo con seguridad? ¿con iluminación? ¿con control de clima?</div>
+        <div class="task"><span class="task-number">T2.</span> Buscar precios o rangos orientativos para hacerse una idea del costo, pero no encontrar ninguna referencia</div>
+        <div class="task"><span class="task-number">T3.</span> Sentirse paralizado porque la página muestra muchos productos pero no un camino claro: cierra la pestaña y deja la idea "para después"</div>
+      </div>
+    </div>
+    <span class="insight-tag problem-tag">Insight 4 — La pedagogía como diferenciador comercial</span>
+  </div>
+
+  <div class="space-section">
+    <div class="space-label solution"><span class="dot-solution"></span> Espacio de la solución (Modelo conceptual del diseñador)</div>
+    <div class="activities-grid">
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Simulador interactivo "Descubre tu casa inteligente"</div>
+        <div class="solution-desc">Herramienta visual donde el usuario ve una ilustración/plano interactivo de un hogar. Al hacer clic o tap en cada espacio (sala, cocina, habitación, entrada), se despliegan las posibilidades de automatización con animaciones simples: la luz se enciende, la cámara activa, el sensor parpadea. Cada interacción muestra una micro-explicación de 2 líneas en lenguaje cotidiano ("Esto detecta fugas de agua y te avisa al celular antes de que sea un problema"). El usuario puede marcar lo que le interesa y al final ver un resumen personalizado.</div>
+      </div>
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Quiz interactivo "¿Por dónde empiezo?"</div>
+        <div class="solution-desc">Formulario conversacional de 4-5 preguntas simples: ¿Qué tipo de vivienda tienes? ¿Qué te preocupa más — seguridad, ahorro energético o comodidad? ¿Ya tienes dispositivos inteligentes? ¿Cuánto estarías dispuesto a invertir como primer paso? Al finalizar, genera una recomendación personalizada: qué paquete de entrada le conviene, qué incluye, un rango de inversión orientativo, y un botón directo para agendar asesoría por WhatsApp. Sin tecnicismos, con íconos claros y progreso visual.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── ESCENARIO 3 ─────────── -->
+<div class="scenario">
+  <div class="scenario-header">
+    <span class="scenario-number">Escenario 3</span>
+    <span class="scenario-title">Decidir en familia si vale la pena invertir</span>
+  </div>
+  <div class="scenario-context">
+    Ángela encontró i-Homotic y le gustó lo que vio. Pero necesita que su esposo y su hija universitaria también lo vean para decidir juntos. Ella maneja las prioridades del hogar; él, el presupuesto; la hija valida la tecnología.
+  </div>
+
+  <div class="space-section">
+    <div class="space-label problem"><span class="dot-problem"></span> Espacio del problema (Modelo mental del usuario)</div>
+    <div class="activities-grid">
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Compartir la información con la familia para evaluarla juntos</div>
+        <div class="task"><span class="task-number">T1.</span> Enviar el enlace de i-Homotic por WhatsApp al esposo, pero cuando él lo abre en el celular, la página no comunica rápidamente de qué se trata — necesita demasiado contexto previo</div>
+        <div class="task"><span class="task-number">T2.</span> Intentar explicarle al esposo qué quiere instalar, pero no encuentra en la página un resumen visual claro que pueda mostrarle sin tener que narrar todo</div>
+        <div class="task"><span class="task-number">T3.</span> Pedirle a la hija que revise si la tecnología es buena, pero la hija no encuentra especificaciones ni información verificable que le permitan validar</div>
+      </div>
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Evaluar juntos si la inversión tiene sentido para el hogar</div>
+        <div class="task"><span class="task-number">T1.</span> Buscar en la página cuánto costaría y qué incluye exactamente el servicio, para comparar con otras prioridades del hogar</div>
+        <div class="task"><span class="task-number">T2.</span> Querer ver los beneficios tangibles: ¿cuánto ahorro en energía? ¿realmente mejora la seguridad? ¿qué pasa si algo falla?</div>
+        <div class="task"><span class="task-number">T3.</span> No lograr consenso porque cada uno necesita información diferente y la página no permite acceder fácilmente a lo que cada perfil busca</div>
+      </div>
+    </div>
+    <span class="insight-tag problem-tag">Insight 5 — Ver para creer, sentir para comprar</span>
+  </div>
+
+  <div class="space-section">
+    <div class="space-label solution"><span class="dot-solution"></span> Espacio de la solución (Modelo conceptual del diseñador)</div>
+    <div class="activities-grid">
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Página de proyecto compartible con resumen visual autoexplicativo</div>
+        <div class="solution-desc">Cada caso de éxito tiene su propia URL con preview optimizado para WhatsApp (imagen + título). Al abrirla, muestra un resumen tipo infografía interactiva: plano de la casa con zonas domotizadas señaladas, íconos de qué se instaló en cada una, rango de inversión y beneficios obtenidos. Debajo, el video de recorrido y el testimonio. Toda la información que la familia necesita en una sola vista navegable sin scroll infinito. Diseñada para que se entienda sin que nadie tenga que explicar nada.</div>
+      </div>
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Calculadora interactiva de beneficios y retorno de inversión</div>
+        <div class="solution-desc">Herramienta donde el usuario ingresa datos básicos de su hogar: tipo de vivienda, número de habitaciones, consumo energético promedio (o lo estima con un slider). La calculadora muestra en tiempo real: ahorro energético estimado mensual, comparación visual de costos con/sin domótica a 1, 3 y 5 años, y beneficios de seguridad según la configuración seleccionada. El resultado se puede descargar como PDF o compartir por WhatsApp, dándole al esposo los números que necesita y a Ángela la tranquilidad visual.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── ESCENARIO 4 ─────────── -->
+<div class="scenario">
+  <div class="scenario-header">
+    <span class="scenario-number">Escenario 4</span>
+    <span class="scenario-title">Solicitar una cotización sin miedo a lo desconocido</span>
+  </div>
+  <div class="scenario-context">
+    Jorge ya exploró la página, vio el recorrido virtual y le gustó. Quiere pedir cotización, pero experiencias pasadas con contratistas que no cumplen lo hacen ser cauteloso. Necesita sentir que el proceso es transparente y que no se va a meter en algo que no entiende.
+  </div>
+
+  <div class="space-section">
+    <div class="space-label problem"><span class="dot-problem"></span> Espacio del problema (Modelo mental del usuario)</div>
+    <div class="activities-grid">
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Contactar al proveedor para pedir información personalizada</div>
+        <div class="task"><span class="task-number">T1.</span> Buscar un botón de contacto o WhatsApp en la página, pero no quiere llenar un formulario largo ni esperar días por una respuesta genérica</div>
+        <div class="task"><span class="task-number">T2.</span> No saber cómo describir lo que necesita porque no domina la terminología técnica — quiere decir "quiero controlar las luces desde el celular" pero no sabe si eso es suficiente</div>
+        <div class="task"><span class="task-number">T3.</span> Temer que al dar sus datos empiece a recibir llamadas insistentes o correos de venta agresivos</div>
+      </div>
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Evaluar si el proceso del proveedor es transparente y profesional</div>
+        <div class="task"><span class="task-number">T1.</span> Querer saber de antemano qué incluye la cotización: ¿equipos? ¿instalación? ¿configuración? ¿soporte después?</div>
+        <div class="task"><span class="task-number">T2.</span> Necesitar ver el proceso completo antes de dar el primer paso: qué pasa después de pedir la cotización, cuánto se demora, quién va a su casa</div>
+        <div class="task"><span class="task-number">T3.</span> Comparar internamente con malas experiencias pasadas: ¿este proveedor me va a cobrar extras que no están en la cotización?</div>
+      </div>
+    </div>
+    <span class="insight-tag problem-tag">Pain point 4 — Malas experiencias previas que destruyen confianza</span>
+  </div>
+
+  <div class="space-section">
+    <div class="space-label solution"><span class="dot-solution"></span> Espacio de la solución (Modelo conceptual del diseñador)</div>
+    <div class="activities-grid">
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Formulario de cotización guiado paso a paso con lenguaje cotidiano</div>
+        <div class="solution-desc">Formulario multi-paso (wizard) que guía al usuario con preguntas en lenguaje simple, no técnico: "¿Qué te gustaría poder hacer?" con opciones visuales (íconos + texto corto): "Controlar luces desde el celular", "Recibir alertas si hay una fuga", "Ver mi casa cuando no estoy". Luego pregunta tipo de vivienda, ciudad y cómo prefiere ser contactado. Cada paso muestra barra de progreso y el usuario puede retroceder. Al enviar, recibe confirmación inmediata con timeline visual: "Te respondemos en máximo 24h → Diagnóstico gratuito → Cotización detallada sin compromiso".</div>
+      </div>
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Timeline interactivo del proceso de servicio</div>
+        <div class="solution-desc">Línea de tiempo visual e interactiva que muestra cada etapa del servicio: Diagnóstico → Diseño personalizado → Cotización detallada → Aprobación → Instalación → Configuración → Entrega con capacitación → Soporte post-venta. Al tocar cada etapa, se expande con una descripción de qué pasa exactamente, cuánto dura, qué incluye y qué no. Incluye una nota visible: "Sin costos ocultos — lo que ves en la cotización es lo que pagas". Transparencia de proceso que ataca directamente la desconfianza heredada de malas experiencias previas.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── ESCENARIO 5 ─────────── -->
+<div class="scenario">
+  <div class="scenario-header">
+    <span class="scenario-number">Escenario 5</span>
+    <span class="scenario-title">Resolver un problema urgente del hogar con tecnología</span>
+  </div>
+  <div class="scenario-context">
+    Marisol regresa de viaje y encuentra que hubo una filtración de agua en la cocina. Su hijo le dice que existen sensores que alertan al celular. Marisol busca en Google "sensores de agua casa Colombia" y llega a la página de i-Homotic. No busca "domótica" — busca solucionar un problema concreto.
+  </div>
+
+  <div class="space-section">
+    <div class="space-label problem"><span class="dot-problem"></span> Espacio del problema (Modelo mental del usuario)</div>
+    <div class="activities-grid">
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Encontrar una solución concreta a su problema en la página</div>
+        <div class="task"><span class="task-number">T1.</span> Llegar a la página buscando "sensores de agua" pero encontrar una home genérica de domótica que no habla directamente de su problema</div>
+        <div class="task"><span class="task-number">T2.</span> Intentar navegar hacia productos o soluciones de seguridad/riesgos, pero perderse en categorías amplias que no responden a su necesidad específica</div>
+        <div class="task"><span class="task-number">T3.</span> No encontrar un ejemplo concreto de cómo funciona el sensor: cómo detecta, cómo llega la alerta al celular, qué se necesita para que opere</div>
+      </div>
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Evaluar si puede resolver solo eso sin comprar un sistema completo</div>
+        <div class="task"><span class="task-number">T1.</span> Buscar si puede instalar solo los sensores de riesgo (agua, gas, humo) sin necesidad de domotizar toda la casa</div>
+        <div class="task"><span class="task-number">T2.</span> Querer saber cuánto costaría solo esa solución puntual, pero no encontrar precios ni rangos en la página</div>
+        <div class="task"><span class="task-number">T3.</span> Desistir porque la página parece ofrecer solo sistemas completos — cierra y busca en Amazon un sensor individual</div>
+      </div>
+    </div>
+    <span class="insight-tag problem-tag">Insight 2 — Parálisis por falta de evidencia</span>
+  </div>
+
+  <div class="space-section">
+    <div class="space-label solution"><span class="dot-solution"></span> Espacio de la solución (Modelo conceptual del diseñador)</div>
+    <div class="activities-grid">
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Demo interactiva del funcionamiento por necesidad específica</div>
+        <div class="solution-desc">Navegación organizada por necesidades cotidianas ("Proteger mi casa de fugas", "Ver mi casa cuando no estoy", "Controlar luces y clima") además de por categoría técnica. Cada necesidad tiene una demo animada interactiva: el usuario toca "simular fuga" y ve paso a paso cómo el sensor detecta el agua, envía la señal al controlador, genera la alerta en el celular, y el usuario recibe la notificación con ubicación exacta del sensor. Todo visual, sin texto técnico, mostrando el flujo real de la experiencia como si le estuviera pasando.</div>
+      </div>
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Configurador modular "Arma tu solución"</div>
+        <div class="solution-desc">Herramienta interactiva donde el usuario selecciona solo lo que necesita: elige su necesidad principal (seguridad contra riesgos, control remoto, eficiencia energética), luego ve los componentes disponibles con íconos y explicaciones simples. Puede agregar o quitar elementos y ve en tiempo real cómo cambia el rango de inversión estimado. Al finalizar, genera un resumen visual con lo seleccionado y un botón para solicitar cotización formal con esos datos ya precargados. Deja claro que puede empezar por algo puntual y crecer después.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── ESCENARIO 6 ─────────── -->
+<div class="scenario">
+  <div class="scenario-header">
+    <span class="scenario-number">Escenario 6</span>
+    <span class="scenario-title">Expandir el sistema después de una buena experiencia</span>
+  </div>
+  <div class="scenario-context">
+    Alejandro instaló sensores de seguridad y cámaras con i-Homotic hace 6 meses. Todo funciona perfecto. Ahora quiere automatizar la iluminación y el aire acondicionado. Entra de nuevo a la página para ver qué puede agregar, pero no encuentra un camino claro para clientes que ya tienen el sistema.
+  </div>
+
+  <div class="space-section">
+    <div class="space-label problem"><span class="dot-problem"></span> Espacio del problema (Modelo mental del usuario)</div>
+    <div class="activities-grid">
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Explorar qué más puede agregar al sistema que ya tiene</div>
+        <div class="task"><span class="task-number">T1.</span> Buscar en la página una sección de "ampliar mi sistema" o "siguiente paso" para clientes existentes, pero no encontrar nada diferenciado</div>
+        <div class="task"><span class="task-number">T2.</span> Ver los mismos paquetes que cuando era cliente nuevo y no saber cuáles son compatibles con lo que ya tiene instalado</div>
+        <div class="task"><span class="task-number">T3.</span> Considerar buscar otra empresa para la iluminación porque no tiene claro si i-Homotic ofrece eso o si es compatible con su instalación actual</div>
+      </div>
+      <div class="activity problem-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Solicitar la ampliación de forma rápida y sencilla</div>
+        <div class="task"><span class="task-number">T1.</span> Buscar el WhatsApp de i-Homotic en su historial de conversaciones para retomar el contacto</div>
+        <div class="task"><span class="task-number">T2.</span> No saber explicar técnicamente qué necesita: quiere decir "que las luces se prendan solas cuando llego" pero no sabe si eso implica cableado nuevo</div>
+        <div class="task"><span class="task-number">T3.</span> Querer un estimado de costo antes de comprometerse a una visita técnica, pero no encontrar rangos de ampliación en la página</div>
+      </div>
+    </div>
+    <span class="insight-tag problem-tag">Insight 3 — Expansión gradual, confianza condicional</span>
+  </div>
+
+  <div class="space-section">
+    <div class="space-label solution"><span class="dot-solution"></span> Espacio de la solución (Modelo conceptual del diseñador)</div>
+    <div class="activities-grid">
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 1</div>
+        <div class="activity-name">Mapa interactivo del ecosistema "Haz crecer tu sistema"</div>
+        <div class="solution-desc">Visualización interactiva tipo mapa del ecosistema i-Homotic donde el usuario ve todas las categorías de solución (seguridad, iluminación, clima, energía, riesgos) conectadas entre sí. Al seleccionar lo que ya tiene instalado, el sistema resalta las ampliaciones compatibles y atenúa lo que no aplica. Cada ampliación muestra: qué hace, qué necesita, rango de inversión. El usuario arma su siguiente paso visualmente y ve cómo su sistema crece en un diagrama animado. Incluye casos de clientes reales que hicieron esa misma ampliación.</div>
+      </div>
+      <div class="activity solution-act">
+        <div class="activity-label">Actividad 2</div>
+        <div class="activity-name">Formulario de ampliación para clientes existentes</div>
+        <div class="solution-desc">Acceso diferenciado en la página: botón visible "Ya soy cliente i-Homotic". Al entrar, formulario breve que pregunta: ¿Qué tienes instalado? (checklist visual con íconos), ¿Qué te gustaría agregar? (misma lógica visual), ¿Cómo prefieres que te contactemos? El formulario pre-calcula un rango estimado de inversión basado en las selecciones. Al enviar, se genera un ticket con contexto que llega al equipo comercial con información útil, evitando que el cliente re-explique su historial. Confirmación inmediata con timeline de atención.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  i-Homotic · Modelos Mentales · Enfoque en Diseño Interactivo · Basado en investigación con 15 usuarios · Febrero 2026
+</div>
+
+</body>
+</html>
